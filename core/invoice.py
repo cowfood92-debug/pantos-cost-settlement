@@ -5,7 +5,7 @@ PDF에서 글자를 뽑아 줄 단위로 읽는다. 인보이스 한 장에서 �
   - 운임 줄: 항목명, 단위(PER), 수량, 통화, 단가(RATE), 환율, 외화 금액, 원화 금액, 원화 합계
   - GRAND TOTAL (원화)
 
-같은 REF NO.가 여러 페이지·여러 파일에 나오면 하나로 합친다.
+같은 REF NO.가 여러 페이지나 여러 파일에 나오면 하나로 합친다.
 """
 from __future__ import annotations
 
@@ -29,8 +29,8 @@ def _num(s: str) -> float:
 
 
 def normalize_lot(text: str) -> str:
-    """Lot 번호 비교용: 괄호 안 메모·공백·기호를 뺀 대문자.
-    예) 'B26-008-500 (상하이)' → 'B26008500'"""
+    """Lot 번호 비교용: 괄호 안 메모와 공백, 기호를 뺀 대문자.
+    예) 'B26-008-500 (상하이)'는 'B26008500'이 된다."""
     t = re.sub(r"\(.*?\)", "", str(text).upper())
     return re.sub(r"[^A-Z0-9]", "", t)
 
@@ -111,7 +111,7 @@ def parse_page(text: str) -> tuple[dict, list[ChargeLine], float]:
 
 
 def parse_pdfs(files: list[tuple[str, bytes]]) -> list[Invoice]:
-    """[(파일명, 내용)] → REF NO.별 Invoice 목록 (처음 나온 순서)."""
+    """[(파일명, 내용)]을 받아 REF NO.별 Invoice 목록을 돌려준다 (처음 나온 순서)."""
     invoices: dict[str, Invoice] = {}
     for fname, data in files:
         with pdfplumber.open(io.BytesIO(data)) as pdf:

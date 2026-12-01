@@ -1,4 +1,4 @@
-"""정산 계산: 인보이스 + 반입계획서 + 계약 단가 → Lot별 운송비, 검증 결과, 공장입고월 집계."""
+"""정산 계산. 인보이스와 반입계획서, 계약 단가를 합쳐 Lot별 운송비와 검증 결과, 월별 집계를 만든다."""
 from __future__ import annotations
 
 import re
@@ -73,7 +73,7 @@ def settle(invoices: list[Invoice], plan: pd.DataFrame, contract: Contract) -> R
         cntr = inv.containers or 1
 
         if p is None:
-            issues.append(Issue(lot, "확인", "매칭 실패", "반입계획서에 없는 Lot입니다. 수량·공장입고일 없이 계산했습니다."))
+            issues.append(Issue(lot, "확인", "매칭 실패", "반입계획서에 없는 Lot입니다. 수량과 공장입고일 없이 계산했습니다."))
         elif p["공장입고"] is None:
             issues.append(Issue(lot, "확인", "공장입고일 없음", "반입계획서에 배차(공장입고)일이 비어 있어 '미정'으로 분류했습니다."))
         if region is None:

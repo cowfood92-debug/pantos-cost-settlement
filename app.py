@@ -18,9 +18,9 @@ from core.ui import BLUE, INK_2, ORANGE, STATUS, style, won
 SAMPLE = Path(__file__).parent / "sample_data"
 
 st.set_page_config(page_title="판토스 물류비 정산 자동화", page_icon="🚢", layout="wide")
-st.title("🚢 판토스 물류비 정산 자동화")
-st.caption("판토스 운임 인보이스(PDF)와 반입계획서(엑셀)를 맞춰 Lot별 운송비를 정리하고, "
-           "계약 단가와 다른 청구를 찾아냅니다. 화면의 데이터는 모두 가상 샘플입니다.")
+st.title("판토스 물류비 정산 자동화")
+st.caption("판토스 운임 인보이스(PDF)와 반입계획서(엑셀)를 맞춰서 Lot별 운송비를 정리하고 계약 단가와 다른 청구를 찾습니다. "
+           "화면의 데이터는 모두 가상 샘플입니다.")
 
 
 @st.cache_data(show_spinner="인보이스를 읽는 중…")
@@ -37,10 +37,10 @@ with st.sidebar:
     up_plan = st.file_uploader("① 반입계획서 (엑셀)", type=["xlsx"])
     up_pdfs = st.file_uploader("② 판토스 인보이스 (PDF, 여러 개)", type=["pdf"], accept_multiple_files=True)
     up_rate = st.file_uploader("③ 계약 단가표 (선택)", type=["xlsx"],
-                               help="지역·운임단가·트러킹 시트. 비워 두면 샘플 단가표를 씁니다. 양식은 sample_계약단가.xlsx 참고")
+                               help="지역, 운임단가, 트러킹 시트가 있는 엑셀입니다. 비워 두면 샘플 단가표를 씁니다. 양식은 sample_계약단가.xlsx와 같습니다.")
     using_sample = not up_pdfs
     if using_sample:
-        st.info("샘플 데이터로 표시 중입니다. (가상 인보이스 2개월분)")
+        st.info("샘플 데이터로 표시 중입니다. 가상 인보이스 2개월분입니다.")
     by = st.radio("집계 기준", ["공장입고월", "통관월"], horizontal=True,
                   help="공장입고월은 반입계획서의 '배차'일 기준입니다.")
 
@@ -83,9 +83,9 @@ n_err = (cur_issues["구분"] == "오류").sum()
 n_chk = (cur_issues["구분"] == "확인").sum()
 st.subheader("검증 결과")
 if cur_issues.empty:
-    st.success(f"{STATUS['정상']['icon']} {sel} 인보이스 {len(cur)}건 모두 계약 단가·총액과 일치합니다.")
+    st.success(f"{STATUS['정상']['icon']} {sel} 인보이스 {len(cur)}건 모두 계약 단가와 총액이 맞습니다.")
 else:
-    st.markdown(f"{STATUS['긴급']['icon']} **오류 {n_err}건** · {STATUS['주의']['icon']} **확인 {n_chk}건** · "
+    st.markdown(f"{STATUS['긴급']['icon']} 오류 {n_err}건 &nbsp; {STATUS['주의']['icon']} 확인 {n_chk}건 &nbsp; "
                 f"{STATUS['정상']['icon']} 정상 {(cur['검증'] == '정상').sum()} Lot")
     view = cur_issues.assign(구분=cur_issues["구분"].map({"오류": "🔴 오류", "확인": "🟡 확인"}))
     st.dataframe(view, hide_index=True, width="stretch",
@@ -98,7 +98,7 @@ order = cur.sort_values("총계")
 for col, name, color in (("해상 원화", "해상운임(원화 환산)", BLUE), ("국내 합계", "국내운송", ORANGE)):
     fig.add_bar(y=order["Lot"], x=order[col], name=name, orientation="h", marker=dict(color=color),
                 customdata=order[["컨테이너", "운송방식"]].values,
-                hovertemplate="%{y}<br>" + name + " %{x:,.0f}원<br>컨테이너 %{customdata[0]}대 · %{customdata[1]}"
+                hovertemplate="%{y}<br>" + name + " %{x:,.0f}원<br>컨테이너 %{customdata[0]}대 (%{customdata[1]})"
                               "<extra></extra>")
 style(fig, height=max(320, 26 * len(order) + 80))
 fig.update_layout(barmode="stack", legend=dict(traceorder="normal"))
@@ -140,6 +140,6 @@ with st.expander("월별 요약표"):
         "톤": st.column_config.NumberColumn(format="%.1f")})
 
 # ---------------- 다운로드 ----------------
-st.download_button("📥 정산 엑셀 다운로드 (월별 수입 운송비 + 검증 리포트)",
+st.download_button("정산 엑셀 다운로드 (월별 수입 운송비와 검증 리포트)",
                    to_excel(rows, months, issues, by), file_name="판토스_물류비정산.xlsx",
                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", type="primary")

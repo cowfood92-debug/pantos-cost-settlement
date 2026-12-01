@@ -22,7 +22,7 @@ def test_parse_page_header_and_lines():
     assert head["ref"] == "A26-001-500" and head["containers"] == 2 and head["incoterms"] == "FCA"
     assert head["pod"].startswith("BUSAN")
     names = [l.name for l in lines]
-    # 소문자·한글 메모가 섞인 항목명, P(선불) 표시가 있는 줄도 읽는다. SUB TOTAL 줄은 건너뛴다.
+    # 소문자나 한글 메모가 섞인 항목명과 P(선불) 표시가 있는 줄도 읽는다. SUB TOTAL 줄은 건너뛴다.
     assert names == ["OCEAN FREIGHT", "Low Sulfur Fuel Charge", "TRANSPORTATION CHARGE (선적지 트럭비용)",
                      "TRUCKING CHARGE", "WHARFAGE"]
     oc = lines[0]
